@@ -111,6 +111,8 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  height: 100%;
+  overflow-y: hidden;
 }
 
 body {
@@ -123,6 +125,8 @@ body {
   cursor: url('/cursor-pointer.png') 12 12, auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  height: 100%;
+  overflow-y: hidden;
 }
 
 /* ============================================
@@ -523,8 +527,16 @@ small {
 
 .homepage-container {
   width: 100%;
-  min-height: 100vh;
+  height: 100vh;
   background-color: var(--color-primary);
+  opacity: 0;
+  transition: opacity 500ms ease-out;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.homepage-container.homepage-visible {
+  opacity: 1;
 }
 
 .horizontal-scroll-wrapper {
@@ -619,7 +631,10 @@ small {
   font-weight: var(--font-weight-normal);
   color: var(--color-text);
   padding: var(--space-4);
-  z-index: var(--z-index-fixed);
+  z-index: calc(var(--z-index-modal) + 1);
+  background-color: transparent;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* ============================================
@@ -630,15 +645,16 @@ small {
   display: flex;
   flex-direction: row;
   align-items: flex-end;
-  gap: 10em;
+  gap: 3em;
   padding: var(--space-8) var(--space-4);
   padding-top: calc(var(--space-8) + 3rem); /* Account for header height */
+  padding-bottom: 3.5rem; /* Position scroll area above social icons */
   overflow-x: auto;
   overflow-y: hidden;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   width: 100%;
-  min-height: calc(100vh - 3rem);
+  height: 100vh;
   scrollbar-width: none; /* Firefox - hide scrollbar */
   -ms-overflow-style: none; /* IE and Edge - hide scrollbar */
 }
@@ -655,42 +671,25 @@ small {
 .book-cover {
   flex-shrink: 0;
   object-fit: contain;
-  max-height: 500px;
-  max-width: 400px;
   height: auto;
   width: auto;
-  border: var(--border-width-thick) solid var(--border-color);
-  border-radius: var(--border-radius-md);
-  box-shadow: var(--shadow-md);
-  transition: transform var(--transition-base), box-shadow var(--transition-base);
+  transform: scale(0.7);
+  transition: transform var(--transition-base);
+  display: block;
+  align-self: flex-end;
+  margin-bottom: 0;
 }
 
 .book-cover:hover {
-  transform: scale(1.05);
-  box-shadow: var(--shadow-lg);
+  transform: scale(0.735); /* 0.7 * 1.05 = 0.735 for hover effect */
 }
 
-/* Varied sizes for different books */
-.book-cover:nth-child(1),
-.book-cover:nth-child(2) {
-  max-height: 300px;
-  max-width: 200px;
-}
-
-.book-cover:nth-child(3),
+/* Fix for book4 to ensure it lays flat at the bottom - override any image-specific issues */
 .book-cover:nth-child(4),
-.book-cover:nth-child(5),
-.book-cover:nth-child(6),
-.book-cover:nth-child(9) {
-  max-height: 450px;
-  max-width: 300px;
-}
-
-.book-cover:nth-child(7),
-.book-cover:nth-child(8),
-.book-cover:nth-child(10) {
-  max-height: 600px;
-  max-width: 400px;
+.book-cover:nth-child(14),
+.book-cover:nth-child(24) {
+  align-self: flex-end;
+  margin-bottom: 0;
 }
 
 /* Mobile adjustments */
@@ -699,18 +698,7 @@ small {
     gap: 5em;
     padding: var(--space-4);
     padding-top: calc(var(--space-4) + 3rem);
-  }
-  
-  .book-cover {
-    max-height: 300px;
-    max-width: 200px;
-  }
-  
-  .book-cover:nth-child(7),
-  .book-cover:nth-child(8),
-  .book-cover:nth-child(10) {
-    max-height: 400px;
-    max-width: 280px;
+    padding-bottom: 3.5rem; /* Position scroll area above social icons */
   }
 }
 
@@ -874,4 +862,51 @@ small {
     width: 20px;
     height: 20px;
   }
+}
+
+/* ============================================
+   IDLE BOOK GIFS
+   ============================================ */
+
+.idle-books-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: var(--z-index-modal);
+  overflow: hidden;
+}
+
+.idle-book-gif {
+  position: absolute;
+  width: 60px;
+  height: auto;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity var(--transition-base), transform var(--transition-base);
+  animation: float 3s ease-in-out infinite;
+}
+
+.idle-book-gif:hover {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+}
+
+/* Stagger animation delays for each book - cycle through delays for many books */
+.idle-book-gif:nth-child(odd) {
+  animation-delay: 0s;
+}
+.idle-book-gif:nth-child(even) {
+  animation-delay: 1.5s;
 }

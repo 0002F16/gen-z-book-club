@@ -1,11 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { FaInstagram, FaLinkedin, FaDiscord } from 'react-icons/fa'
 
-function SplashScreen({ onComplete }) {
+function SplashScreen({ onComplete, isReady, onFadeStart }) {
   const [opacity, setOpacity] = useState(1)
 
   useEffect(() => {
+    // Only start fade-out when image is ready
+    if (!isReady) return
+
     const timer = setTimeout(() => {
+      // Notify parent that fade is starting (so letter can appear immediately)
+      onFadeStart?.()
       setOpacity(0)
       // Notify parent when fade out completes
       setTimeout(() => {
@@ -14,7 +19,7 @@ function SplashScreen({ onComplete }) {
     }, 1200) // 1.2 seconds
 
     return () => clearTimeout(timer)
-  }, [onComplete])
+  }, [onComplete, isReady, onFadeStart])
 
   return (
     <div 
@@ -56,7 +61,7 @@ function LetterScreen({ onDismiss }) {
             handleDismiss()
           }}
         >
-          Get Started
+          get started
         </button>
       </div>
     </div>
@@ -88,12 +93,172 @@ function SocialIcons() {
 function App() {
   const [showSplash, setShowSplash] = useState(true)
   const [showLetter, setShowLetter] = useState(false)
+  const [showHomepage, setShowHomepage] = useState(false)
+  const [isLetterLoaded, setIsLetterLoaded] = useState(false)
+  const [showIdleBooks, setShowIdleBooks] = useState(false)
+  const [idleBooks, setIdleBooks] = useState([])
+  const idleTimerRef = useRef(null)
+  const lastMouseMoveRef = useRef(Date.now())
+  const booksShowingRef = useRef(false)
+  const mousePositionRef = useRef({ x: 0, y: 0 })
+  const booksJustShownRef = useRef(false)
 
   // Generate array of book cover paths
   const bookCovers = Array.from({ length: 10 }, (_, i) => `/book-covers/book${i + 1}.png`)
+  // Generate array of book GIF paths
+  const bookGifs = ['book-1.gif', 'book-2.gif', 'book-3.gif', 'book-4.gif', 'book-5.gif', 'book-6.gif', 'book-7.gif', 'book-8.gif', 'book-9.gif', 'book-11.gif']
   const scrollContainerRef = useRef(null)
   const isJumpingRef = useRef(false)
   const rafIdRef = useRef(null)
+
+  // Preload letter image
+  useEffect(() => {
+    const letterImage = new Image()
+    
+    letterImage.onload = () => {
+      setIsLetterLoaded(true)
+    }
+    
+    letterImage.onerror = () => {
+      // Even if image fails to load, allow splash to complete
+      setIsLetterLoaded(true)
+    }
+    
+    letterImage.src = '/letter.png'
+  }, [])
+
+  // Function to show idle books (for testing)
+  const triggerIdleBooks = useCallback(() => {
+    const mouseX = mousePositionRef.current.x
+    const mouseY = mousePositionRef.current.y
+    const safeZone = 50 // Don't place books within 50px of cursor (reduced since books are smaller)
+    
+    const newBooks = []
+    let bookIdCounter = 0
+    
+    // Create 4-9 copies of each GIF
+    bookGifs.forEach((gif) => {
+      const copies = Math.floor(Math.random() * 6) + 4 // Random between 4-9
+      
+      for (let i = 0; i < copies; i++) {
+        let x, y
+        let attempts = 0
+        // Try to place book away from cursor
+        do {
+          x = Math.random() * (window.innerWidth - 60) // 60px is the new book width
+          y = Math.random() * (window.innerHeight - 60)
+          attempts++
+        } while (
+          attempts < 10 && 
+          Math.abs(x - mouseX) < safeZone && 
+          Math.abs(y - mouseY) < safeZone
+        )
+        
+        newBooks.push({
+          id: bookIdCounter++,
+          src: `/book-gifs/${gif}`,
+          x,
+          y,
+          visible: true,
+          animationDelay: Math.random() * 3 // Random delay between 0-3 seconds
+        })
+      }
+    })
+    
+    setIdleBooks(newBooks)
+    setShowIdleBooks(true)
+    booksShowingRef.current = true
+    booksJustShownRef.current = true
+    // Allow hover after a short delay
+    setTimeout(() => {
+      booksJustShownRef.current = false
+    }, 500)
+  }, [bookGifs])
+
+  // Idle book GIFs feature - show books after 30 seconds of no mouse movement
+  useEffect(() => {
+    if (!showHomepage) return
+
+    const handleMouseMove = (e) => {
+      // Track mouse position
+      mousePositionRef.current = { x: e.clientX, y: e.clientY }
+      
+      // Don't reset timer if books are currently showing (let them stay visible)
+      if (booksShowingRef.current) return
+      
+      lastMouseMoveRef.current = Date.now()
+      
+      // Clear existing timer
+      if (idleTimerRef.current) {
+        clearTimeout(idleTimerRef.current)
+      }
+
+      // Set new timer for 30 seconds
+      idleTimerRef.current = setTimeout(() => {
+        triggerIdleBooks()
+      }, 30000) // 30 seconds
+    }
+
+    // Initial timer setup (only if books aren't showing)
+    if (!booksShowingRef.current) {
+      if (idleTimerRef.current) {
+        clearTimeout(idleTimerRef.current)
+      }
+      idleTimerRef.current = setTimeout(() => {
+        triggerIdleBooks()
+      }, 30000)
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      if (idleTimerRef.current) {
+        clearTimeout(idleTimerRef.current)
+      }
+    }
+  }, [showHomepage, triggerIdleBooks])
+
+  // Handle book hover - make them disappear
+  const handleBookHover = (bookId) => {
+    // Prevent immediate hover after books appear
+    if (booksJustShownRef.current) return
+    
+    setIdleBooks(prev => {
+      const updated = prev.map(book => 
+        book.id === bookId ? { ...book, visible: false } : book
+      )
+      // Check if all books are hidden
+      const allHidden = updated.every(book => !book.visible)
+      if (allHidden) {
+        setShowIdleBooks(false)
+        booksShowingRef.current = false
+        // Reset timer for next appearance
+        if (idleTimerRef.current) {
+          clearTimeout(idleTimerRef.current)
+        }
+        idleTimerRef.current = setTimeout(() => {
+          triggerIdleBooks()
+        }, 30000)
+      }
+      return updated
+    })
+  }
+
+  // Keyboard shortcut to test idle books (press 'B' key)
+  useEffect(() => {
+    if (!showHomepage) return
+
+    const handleKeyPress = (e) => {
+      // Press 'B' key to trigger books (for testing)
+      if (e.key === 'b' || e.key === 'B') {
+        triggerIdleBooks()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyPress)
+    return () => window.removeEventListener('keydown', handleKeyPress)
+  }, [showHomepage, triggerIdleBooks])
 
   // Create duplicated arrays for infinite scroll
   // Structure: [last items] + [original items] + [first items]
@@ -174,20 +339,26 @@ function App() {
     }
   }, [])
 
+  const handleSplashFadeStart = () => {
+    // Show letter screen immediately when splash starts fading
+    setShowLetter(true)
+  }
+
   const handleSplashComplete = () => {
     setShowSplash(false)
-    setShowLetter(true)
   }
 
   const handleLetterDismiss = () => {
     setShowLetter(false)
+    // Start homepage fade-in immediately
+    setShowHomepage(true)
   }
 
   return (
     <>
-      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
+      {showSplash && <SplashScreen onComplete={handleSplashComplete} onFadeStart={handleSplashFadeStart} isReady={isLetterLoaded} />}
       {showLetter && <LetterScreen onDismiss={handleLetterDismiss} />}
-      <div className="homepage-container">
+      <div className={`homepage-container ${showHomepage ? 'homepage-visible' : ''}`}>
         <label className="homepage-label">gen z book club</label>
         <div className="book-scroll-container" ref={scrollContainerRef}>
           {duplicatedCovers.map((cover, index) => (
@@ -200,6 +371,28 @@ function App() {
           ))}
         </div>
         <SocialIcons />
+        
+        {/* Idle book GIFs */}
+        {showIdleBooks && (
+          <div className="idle-books-container">
+            {idleBooks.map((book) => (
+              book.visible && (
+                <img
+                  key={book.id}
+                  src={book.src}
+                  alt="Floating book"
+                  className="idle-book-gif"
+                  style={{
+                    left: `${book.x}px`,
+                    top: `${book.y}px`,
+                    animationDelay: `${book.animationDelay || 0}s`,
+                  }}
+                  onMouseEnter={() => handleBookHover(book.id)}
+                />
+              )
+            ))}
+          </div>
+        )}
       </div>
     </>
   )
