@@ -1,16 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { FaInstagram, FaLinkedin, FaDiscord } from 'react-icons/fa'
 
-function SplashScreen() {
+function SplashScreen({ onComplete }) {
   const [opacity, setOpacity] = useState(1)
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setOpacity(0)
+      // Notify parent when fade out completes
+      setTimeout(() => {
+        onComplete?.()
+      }, 1000) // Wait for transition to complete
     }, 1200) // 1.2 seconds
 
     return () => clearTimeout(timer)
-  }, [])
+  }, [onComplete])
 
   return (
     <div 
@@ -18,6 +22,43 @@ function SplashScreen() {
       style={{ opacity }}
     >
       <div className="splash-text">gen z book club</div>
+    </div>
+  )
+}
+
+function LetterScreen({ onDismiss }) {
+  const [opacity, setOpacity] = useState(1)
+
+  const handleDismiss = () => {
+    setOpacity(0)
+    // Wait for fade out transition before calling onDismiss
+    setTimeout(() => {
+      onDismiss?.()
+    }, 500) // Match transition duration
+  }
+
+  return (
+    <div 
+      className="letter-screen" 
+      style={{ opacity }}
+      onClick={handleDismiss}
+    >
+      <div className="letter-content">
+        <img 
+          src="/letter.png" 
+          alt="Letter from John" 
+          className="letter-image"
+        />
+        <button 
+          className="letter-cta-button btn btn-primary btn-lg"
+          onClick={(e) => {
+            e.stopPropagation()
+            handleDismiss()
+          }}
+        >
+          Get Started
+        </button>
+      </div>
     </div>
   )
 }
@@ -45,6 +86,9 @@ function SocialIcons() {
 }
 
 function App() {
+  const [showSplash, setShowSplash] = useState(true)
+  const [showLetter, setShowLetter] = useState(false)
+
   // Generate array of book cover paths
   const bookCovers = Array.from({ length: 10 }, (_, i) => `/book-covers/book${i + 1}.png`)
   const scrollContainerRef = useRef(null)
@@ -130,9 +174,19 @@ function App() {
     }
   }, [])
 
+  const handleSplashComplete = () => {
+    setShowSplash(false)
+    setShowLetter(true)
+  }
+
+  const handleLetterDismiss = () => {
+    setShowLetter(false)
+  }
+
   return (
     <>
-      <SplashScreen />
+      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
+      {showLetter && <LetterScreen onDismiss={handleLetterDismiss} />}
       <div className="homepage-container">
         <label className="homepage-label">gen z book club</label>
         <div className="book-scroll-container" ref={scrollContainerRef}>
