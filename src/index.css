@@ -712,3 +712,37 @@ small {
     max-width: 280px;
   }
 }
+
+/* ============================================
+   SPLASH SCREEN
+   ============================================ */
+
+.splash-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-index-modal);
+  transition: opacity 1000ms ease-out;
+  pointer-events: none;
+}
+
+.splash-text {
+  font-size: var(--font-size-6xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  font-family: var(--font-family-primary);
+  text-align: center;
+}
+
+/* Mobile adjustments for splash screen */
+@media (max-width: 640px) {
+  .splash-text {
+    font-size: var(--font-size-5xl);
+  }
+}
