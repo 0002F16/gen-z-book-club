@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 
 function SplashScreen() {
   const [opacity, setOpacity] = useState(1)
@@ -24,18 +24,100 @@ function SplashScreen() {
 function App() {
   // Generate array of book cover paths
   const bookCovers = Array.from({ length: 10 }, (_, i) => `/book-covers/book${i + 1}.png`)
+  const scrollContainerRef = useRef(null)
+  const isJumpingRef = useRef(false)
+  const rafIdRef = useRef(null)
+
+  // Create duplicated arrays for infinite scroll
+  // Structure: [last items] + [original items] + [first items]
+  const duplicatedCovers = [...bookCovers, ...bookCovers, ...bookCovers]
+
+  useEffect(() => {
+    const container = scrollContainerRef.current
+    if (!container) return
+
+    // Set initial scroll position to the start of the original (middle) section
+    // Wait for layout to be ready
+    const setInitialPosition = () => {
+      const sectionWidth = container.scrollWidth / 3
+      container.scrollLeft = sectionWidth
+    }
+    
+    // Use requestAnimationFrame to ensure layout is complete
+    requestAnimationFrame(() => {
+      requestAnimationFrame(setInitialPosition)
+    })
+
+    const handleScroll = () => {
+      if (isJumpingRef.current) return
+
+      // Cancel any pending animation frame
+      if (rafIdRef.current) {
+        cancelAnimationFrame(rafIdRef.current)
+      }
+
+      rafIdRef.current = requestAnimationFrame(() => {
+        const scrollLeft = container.scrollLeft
+        const scrollWidth = container.scrollWidth
+        const sectionWidth = scrollWidth / 3
+
+        // If scrolled into the end duplicate (last section), jump to corresponding position in original
+        if (scrollLeft >= sectionWidth * 2) {
+          isJumpingRef.current = true
+          // Temporarily disable smooth scrolling for instant jump
+          const originalScrollBehavior = container.style.scrollBehavior
+          container.style.scrollBehavior = 'auto'
+          
+          // Calculate the offset within the duplicate section and jump
+          const offset = scrollLeft - sectionWidth * 2
+          container.scrollLeft = sectionWidth + offset
+          
+          // Re-enable smooth scrolling on next frame
+          requestAnimationFrame(() => {
+            container.style.scrollBehavior = originalScrollBehavior || ''
+            isJumpingRef.current = false
+          })
+        }
+        // If scrolled into the start duplicate (first section), jump to corresponding position in original
+        else if (scrollLeft < sectionWidth) {
+          isJumpingRef.current = true
+          // Temporarily disable smooth scrolling for instant jump
+          const originalScrollBehavior = container.style.scrollBehavior
+          container.style.scrollBehavior = 'auto'
+          
+          // Jump to the same offset position in the original section
+          container.scrollLeft = sectionWidth + scrollLeft
+          
+          // Re-enable smooth scrolling on next frame
+          requestAnimationFrame(() => {
+            container.style.scrollBehavior = originalScrollBehavior || ''
+            isJumpingRef.current = false
+          })
+        }
+      })
+    }
+
+    container.addEventListener('scroll', handleScroll, { passive: true })
+
+    return () => {
+      if (rafIdRef.current) {
+        cancelAnimationFrame(rafIdRef.current)
+      }
+      container.removeEventListener('scroll', handleScroll)
+    }
+  }, [])
 
   return (
     <>
       <SplashScreen />
       <div className="homepage-container">
         <label className="homepage-label">gen z book club</label>
-        <div className="book-scroll-container">
-          {bookCovers.map((cover, index) => (
+        <div className="book-scroll-container" ref={scrollContainerRef}>
+          {duplicatedCovers.map((cover, index) => (
             <img
               key={index}
               src={cover}
-              alt={`Book ${index + 1}`}
+              alt={`Book ${(index % bookCovers.length) + 1}`}
               className="book-cover"
             />
           ))}
