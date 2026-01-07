@@ -773,39 +773,33 @@ small {
   transform: scale(1.1);
 }
 
+.social-icon-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+}
+
 .social-icon {
   width: 24px;
   height: 24px;
   color: var(--color-text);
-  transition: color var(--transition-base);
+  fill: currentColor;
   display: block;
+  transition: filter var(--transition-base);
 }
 
 .social-icon-link:hover .social-icon {
-  background: linear-gradient(
-    90deg,
-    #ff0000,
-    #ff7f00,
-    #ffff00,
-    #00ff00,
-    #0000ff,
-    #4b0082,
-    #9400d3,
-    #ff0000
-  );
-  background-size: 200% 200%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  animation: rainbow-cycle 2s linear infinite;
+  filter: invert(1) brightness(1.5) saturate(2) hue-rotate(0deg);
+  animation: rainbow-hue 3s linear infinite;
 }
 
-@keyframes rainbow-cycle {
+@keyframes rainbow-hue {
   0% {
-    background-position: 0% 50%;
+    filter: invert(1) brightness(1.5) saturate(2) hue-rotate(0deg);
   }
   100% {
-    background-position: 200% 50%;
+    filter: invert(1) brightness(1.5) saturate(2) hue-rotate(360deg);
   }
 }
 

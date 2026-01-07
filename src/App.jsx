@@ -26,13 +26,19 @@ function SocialIcons() {
   return (
     <div className="social-icons-container">
       <a href="#" className="social-icon-link" aria-label="Instagram">
-        <FaInstagram className="social-icon" />
+        <span className="social-icon-wrapper">
+          <FaInstagram className="social-icon" />
+        </span>
       </a>
       <a href="#" className="social-icon-link" aria-label="LinkedIn">
-        <FaLinkedin className="social-icon" />
+        <span className="social-icon-wrapper">
+          <FaLinkedin className="social-icon" />
+        </span>
       </a>
       <a href="#" className="social-icon-link" aria-label="Discord">
-        <FaDiscord className="social-icon" />
+        <span className="social-icon-wrapper">
+          <FaDiscord className="social-icon" />
+        </span>
       </a>
     </div>
   )
