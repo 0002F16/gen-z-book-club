@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { FaInstagram, FaLinkedin, FaDiscord } from 'react-icons/fa'
 
 function SplashScreen() {
   const [opacity, setOpacity] = useState(1)
@@ -17,6 +18,22 @@ function SplashScreen() {
       style={{ opacity }}
     >
       <div className="splash-text">gen z book club</div>
+    </div>
+  )
+}
+
+function SocialIcons() {
+  return (
+    <div className="social-icons-container">
+      <a href="#" className="social-icon-link" aria-label="Instagram">
+        <FaInstagram className="social-icon" />
+      </a>
+      <a href="#" className="social-icon-link" aria-label="LinkedIn">
+        <FaLinkedin className="social-icon" />
+      </a>
+      <a href="#" className="social-icon-link" aria-label="Discord">
+        <FaDiscord className="social-icon" />
+      </a>
     </div>
   )
 }
@@ -122,6 +139,7 @@ function App() {
             />
           ))}
         </div>
+        <SocialIcons />
       </div>
     </>
   )

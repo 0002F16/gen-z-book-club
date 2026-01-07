@@ -747,3 +747,78 @@ small {
     font-size: var(--font-size-5xl);
   }
 }
+
+/* ============================================
+   SOCIAL MEDIA ICONS
+   ============================================ */
+
+.social-icons-container {
+  position: fixed;
+  bottom: var(--space-6);
+  right: var(--space-6);
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-4);
+  z-index: var(--z-index-fixed);
+}
+
+.social-icon-link {
+  display: inline-block;
+  text-decoration: none;
+  color: var(--color-text);
+  transition: transform var(--transition-base);
+}
+
+.social-icon-link:hover {
+  transform: scale(1.1);
+}
+
+.social-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--color-text);
+  transition: color var(--transition-base);
+  display: block;
+}
+
+.social-icon-link:hover .social-icon {
+  background: linear-gradient(
+    90deg,
+    #ff0000,
+    #ff7f00,
+    #ffff00,
+    #00ff00,
+    #0000ff,
+    #4b0082,
+    #9400d3,
+    #ff0000
+  );
+  background-size: 200% 200%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: rainbow-cycle 2s linear infinite;
+}
+
+@keyframes rainbow-cycle {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+/* Mobile adjustments for social icons */
+@media (max-width: 640px) {
+  .social-icons-container {
+    bottom: var(--space-4);
+    right: var(--space-4);
+    gap: var(--space-3);
+  }
+  
+  .social-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
