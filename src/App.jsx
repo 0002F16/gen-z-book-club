@@ -104,7 +104,7 @@ function App() {
   const booksJustShownRef = useRef(false)
 
   // Generate array of book cover paths
-  const bookCovers = Array.from({ length: 10 }, (_, i) => `/book-covers/book${i + 1}.png`)
+  const bookCovers = Array.from({ length: 11 }, (_, i) => `/book-covers/book${i + 1}.png`)
   // Generate array of book GIF paths
   const bookGifs = ['book-1.gif', 'book-2.gif', 'book-3.gif', 'book-4.gif', 'book-5.gif', 'book-6.gif', 'book-7.gif', 'book-8.gif', 'book-9.gif', 'book-11.gif']
   const scrollContainerRef = useRef(null)
