@@ -105,8 +105,20 @@ function App() {
 
   // Generate array of book cover paths
   const bookCovers = Array.from({ length: 11 }, (_, i) => `/book-covers/book${i + 1}.png`)
-  // Real-life height of each book in cm (padded where the image has blank space), so covers show at true relative size
-  const bookHeights = [21.6, 21, 22, 24, 24, 20, 24, 21, 21, 10.5, 17]
+  // Image height in cm: each book's real height, plus any blank space around it in the image, so covers show at true relative size
+  const bookHeights = [
+    21.7, // The Vegetarian, Hogarth hardcover 8.5in
+    20.1, // The Kite Runner, Riverhead paperback 7.9in
+    22.8, // Picking Daisies on Sundays, paperback 7.9in (image is tilted and padded)
+    31, // Infinite Jest, Little, Brown hardcover 9.5in (24.1cm), shown extra big on purpose
+    22, // Atomic Habits, Avery hardcover 9.3in (23.6cm), shown slightly smaller on purpose
+    20.0, // The Hunger Games box set, Scholastic UK paperbacks 19.8cm
+    23.9, // Some People Need Killing, Random House hardcover 9.4in
+    21.0, // The Order of Serpents: no published size found, assumed trade paperback
+    19.8, // Priest, Bloom Books paperback 7.8in
+    9.6, // Photocard, standard 5.5 x 8.5cm (image is padded)
+    16.1, // White Nights, Penguin Little Black Classics 16cm
+  ]
   // Generate array of book GIF paths
   const bookGifs = ['book-1.gif', 'book-2.gif', 'book-3.gif', 'book-4.gif', 'book-5.gif', 'book-6.gif', 'book-7.gif', 'book-8.gif', 'book-9.gif', 'book-11.gif']
   const scrollContainerRef = useRef(null)

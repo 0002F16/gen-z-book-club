@@ -644,7 +644,7 @@ small {
 .book-scroll-container {
   display: flex;
   flex-direction: row;
-  align-items: flex-end;
+  align-items: center;
   gap: 3em;
   padding: var(--space-8) var(--space-4);
   padding-top: calc(var(--space-8) + 3rem); /* Account for header height */
@@ -671,26 +671,15 @@ small {
 .book-cover {
   flex-shrink: 0;
   object-fit: contain;
-  /* 24cm (tallest book) = 60vh, capped by width so each book fits on phones; all books share the bottom line */
+  /* 24cm (tallest book) = 60vh, capped by width so each book fits on phones; books share one middle line */
   height: calc(var(--book-height) * min(2.5vh, 4vw));
   width: auto;
-  transform-origin: bottom center;
   transition: transform var(--transition-base);
   display: block;
-  align-self: flex-end;
-  margin-bottom: 0;
 }
 
 .book-cover:hover {
   transform: scale(1.05);
-}
-
-/* Fix for book4 to ensure it lays flat at the bottom - override any image-specific issues */
-.book-cover:nth-child(4),
-.book-cover:nth-child(14),
-.book-cover:nth-child(24) {
-  align-self: flex-end;
-  margin-bottom: 0;
 }
 
 /* Mobile adjustments */
