@@ -105,6 +105,8 @@ function App() {
 
   // Generate array of book cover paths
   const bookCovers = Array.from({ length: 11 }, (_, i) => `/book-covers/book${i + 1}.png`)
+  // Real-life height of each book in cm (padded where the image has blank space), so covers show at true relative size
+  const bookHeights = [21.6, 21, 22, 24, 24, 20, 24, 21, 21, 10.5, 17]
   // Generate array of book GIF paths
   const bookGifs = ['book-1.gif', 'book-2.gif', 'book-3.gif', 'book-4.gif', 'book-5.gif', 'book-6.gif', 'book-7.gif', 'book-8.gif', 'book-9.gif', 'book-11.gif']
   const scrollContainerRef = useRef(null)
@@ -339,6 +341,57 @@ function App() {
     }
   }, [])
 
+  // Convert vertical scroll to horizontal scroll
+  useEffect(() => {
+    const container = scrollContainerRef.current
+    if (!container || !showHomepage) return
+
+    let scrollVelocity = 0
+    let isScrolling = false
+    let rafId = null
+
+    const smoothScroll = () => {
+      if (Math.abs(scrollVelocity) > 0.1) {
+        container.scrollLeft += scrollVelocity
+        scrollVelocity *= 0.85 // Deceleration for smooth momentum
+        rafId = requestAnimationFrame(smoothScroll)
+        // Trigger the scroll handler to handle infinite scroll logic
+        container.dispatchEvent(new Event('scroll'))
+      } else {
+        isScrolling = false
+        scrollVelocity = 0
+      }
+    }
+
+    const handleWheel = (e) => {
+      // Only handle vertical scrolling (deltaY)
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        // Prevent default vertical scrolling
+        e.preventDefault()
+        
+        // Convert vertical scroll to horizontal scroll with acceleration
+        const scrollSpeed = 4 // Speed multiplier for faster scrolling
+        scrollVelocity += e.deltaY * scrollSpeed
+        
+        // Start smooth scrolling animation if not already running
+        if (!isScrolling) {
+          isScrolling = true
+          rafId = requestAnimationFrame(smoothScroll)
+        }
+      }
+    }
+
+    // Add wheel event listener to the window so it works anywhere on the page
+    window.addEventListener('wheel', handleWheel, { passive: false })
+
+    return () => {
+      window.removeEventListener('wheel', handleWheel)
+      if (rafId) {
+        cancelAnimationFrame(rafId)
+      }
+    }
+  }, [showHomepage])
+
   const handleSplashFadeStart = () => {
     // Show letter screen immediately when splash starts fading
     setShowLetter(true)
@@ -367,6 +420,7 @@ function App() {
               src={cover}
               alt={`Book ${(index % bookCovers.length) + 1}`}
               className="book-cover"
+              style={{ '--book-height': bookHeights[index % bookCovers.length] }}
             />
           ))}
         </div>

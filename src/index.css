@@ -14,7 +14,7 @@
   --color-text-inverse: #ffffff;
   
   /* Typography */
-  --font-family-primary: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+  --font-family-primary: "Comic Sans MS", "Comic Sans", "Comic Neue", cursive, sans-serif;
   --font-family-fallback: cursive, sans-serif;
   
   /* Font Sizes - Modular Scale */
@@ -671,9 +671,10 @@ small {
 .book-cover {
   flex-shrink: 0;
   object-fit: contain;
-  height: auto;
+  /* 24cm (tallest book) = 60vh, capped by width so each book fits on phones; all books share the bottom line */
+  height: calc(var(--book-height) * min(2.5vh, 4vw));
   width: auto;
-  transform: scale(0.7);
+  transform-origin: bottom center;
   transition: transform var(--transition-base);
   display: block;
   align-self: flex-end;
@@ -681,7 +682,7 @@ small {
 }
 
 .book-cover:hover {
-  transform: scale(0.735); /* 0.7 * 1.05 = 0.735 for hover effect */
+  transform: scale(1.05);
 }
 
 /* Fix for book4 to ensure it lays flat at the bottom - override any image-specific issues */
