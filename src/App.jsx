@@ -71,17 +71,17 @@ function LetterScreen({ onDismiss }) {
 function SocialIcons() {
   return (
     <div className="social-icons-container">
-      <a href="#" className="social-icon-link" aria-label="Instagram">
+      <a href="https://www.instagram.com/genz_bookclub/" className="social-icon-link" aria-label="Instagram">
         <span className="social-icon-wrapper">
           <FaInstagram className="social-icon" />
         </span>
       </a>
-      <a href="#" className="social-icon-link" aria-label="LinkedIn">
+      <a href="https://www.linkedin.com/company/105647864/" className="social-icon-link" aria-label="LinkedIn">
         <span className="social-icon-wrapper">
           <FaLinkedin className="social-icon" />
         </span>
       </a>
-      <a href="#" className="social-icon-link" aria-label="Discord">
+      <a href="https://discord.gg/Av6aSrAEFR" className="social-icon-link" aria-label="Discord">
         <span className="social-icon-wrapper">
           <FaDiscord className="social-icon" />
         </span>
