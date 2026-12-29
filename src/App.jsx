@@ -111,6 +111,7 @@ function App() {
     ['book4.png', 30], // Infinite Jest, comically huge
     ['book12.jpg', 21], // Kalahating Bahaghari
     ['book5.png', 20], // Atomic Habits
+    ['book13.jpg', 22], // Hue City
     ['book6.png', 17], // The Hunger Games box set
     ['book7.png', 24], // Some People Need Killing
     ['book8.png', 16], // The Order of Serpents
