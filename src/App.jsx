@@ -105,19 +105,19 @@ function App() {
 
   // Generate array of book cover paths
   const bookCovers = Array.from({ length: 11 }, (_, i) => `/book-covers/book${i + 1}.png`)
-  // Image height in cm: each book's real height, plus any blank space around it in the image, so covers show at true relative size
+  // Playful sizes, not real ones: Atomic Habits (20) is "average", 30 is as tall as the screen allows
   const bookHeights = [
-    21.7, // The Vegetarian, Hogarth hardcover 8.5in
-    20.1, // The Kite Runner, Riverhead paperback 7.9in
-    22.8, // Picking Daisies on Sundays, paperback 7.9in (image is tilted and padded)
-    31, // Infinite Jest, Little, Brown hardcover 9.5in (24.1cm), shown extra big on purpose
-    22, // Atomic Habits, Avery hardcover 9.3in (23.6cm), shown slightly smaller on purpose
-    20.0, // The Hunger Games box set, Scholastic UK paperbacks 19.8cm
-    23.9, // Some People Need Killing, Random House hardcover 9.4in
-    21.0, // The Order of Serpents: no published size found, assumed trade paperback
-    19.8, // Priest, Bloom Books paperback 7.8in
-    9.6, // Photocard, standard 5.5 x 8.5cm (image is padded)
-    16.1, // White Nights, Penguin Little Black Classics 16cm
+    19, // The Vegetarian
+    15, // The Kite Runner
+    25, // Picking Daisies on Sundays (padded image)
+    30, // Infinite Jest, comically huge
+    20, // Atomic Habits
+    17, // The Hunger Games box set
+    24, // Some People Need Killing
+    16, // The Order of Serpents
+    13, // Priest
+    14, // Photocard (padded image, so it looks about 10)
+    28, // White Nights
   ]
   // Generate array of book GIF paths
   const bookGifs = ['book-1.gif', 'book-2.gif', 'book-3.gif', 'book-4.gif', 'book-5.gif', 'book-6.gif', 'book-7.gif', 'book-8.gif', 'book-9.gif', 'book-11.gif']
@@ -382,7 +382,7 @@ function App() {
         e.preventDefault()
         
         // Convert vertical scroll to horizontal scroll with acceleration
-        const scrollSpeed = 4 // Speed multiplier for faster scrolling
+        const scrollSpeed = 0.2 // momentum adds up to about 1.3x the wheel distance
         scrollVelocity += e.deltaY * scrollSpeed
         
         // Start smooth scrolling animation if not already running
@@ -393,11 +393,34 @@ function App() {
       }
     }
 
+    // Touch: swipe up/down moves the shelf too; sideways swipes stay native (touch-action: pan-x)
+    let lastX = 0
+    let lastY = 0
+    const handleTouchStart = (e) => {
+      lastX = e.touches[0].clientX
+      lastY = e.touches[0].clientY
+      scrollVelocity = 0
+    }
+    const handleTouchMove = (e) => {
+      const { clientX, clientY } = e.touches[0]
+      const dx = lastX - clientX
+      const dy = lastY - clientY
+      lastX = clientX
+      lastY = clientY
+      if (Math.abs(dy) > Math.abs(dx)) {
+        container.scrollLeft += dy * 1.5
+      }
+    }
+
     // Add wheel event listener to the window so it works anywhere on the page
     window.addEventListener('wheel', handleWheel, { passive: false })
+    window.addEventListener('touchstart', handleTouchStart, { passive: true })
+    window.addEventListener('touchmove', handleTouchMove, { passive: true })
 
     return () => {
       window.removeEventListener('wheel', handleWheel)
+      window.removeEventListener('touchstart', handleTouchStart)
+      window.removeEventListener('touchmove', handleTouchMove)
       if (rafId) {
         cancelAnimationFrame(rafId)
       }

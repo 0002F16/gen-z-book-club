@@ -645,13 +645,11 @@ small {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 3em;
-  padding: var(--space-8) var(--space-4);
-  padding-top: calc(var(--space-8) + 3rem); /* Account for header height */
-  padding-bottom: 3.5rem; /* Position scroll area above social icons */
+  gap: 6em;
+  padding: 4rem var(--space-4); /* equal top and bottom, so books sit in the true middle */
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-behavior: smooth;
+  touch-action: pan-x; /* vertical swipes are handled in App.jsx */
   -webkit-overflow-scrolling: touch;
   width: 100%;
   height: 100vh;
@@ -671,7 +669,7 @@ small {
 .book-cover {
   flex-shrink: 0;
   object-fit: contain;
-  /* 24cm (tallest book) = 60vh, capped by width so each book fits on phones; books share one middle line */
+  /* size 24 = 60vh, capped by width so each book fits on phones; books share one middle line */
   height: calc(var(--book-height) * min(2.5vh, 4vw));
   width: auto;
   transition: transform var(--transition-base);
@@ -685,10 +683,8 @@ small {
 /* Mobile adjustments */
 @media (max-width: 640px) {
   .book-scroll-container {
-    gap: 5em;
-    padding: var(--space-4);
-    padding-top: calc(var(--space-4) + 3rem);
-    padding-bottom: 3.5rem; /* Position scroll area above social icons */
+    gap: 7em;
+    padding: 4rem var(--space-4);
   }
 }
 
