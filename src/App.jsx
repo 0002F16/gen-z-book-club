@@ -103,22 +103,24 @@ function App() {
   const mousePositionRef = useRef({ x: 0, y: 0 })
   const booksJustShownRef = useRef(false)
 
-  // Generate array of book cover paths
-  const bookCovers = Array.from({ length: 11 }, (_, i) => `/book-covers/book${i + 1}.png`)
-  // Playful sizes, not real ones: Atomic Habits (20) is "average", 30 is as tall as the screen allows
-  const bookHeights = [
-    19, // The Vegetarian
-    15, // The Kite Runner
-    25, // Picking Daisies on Sundays (padded image)
-    30, // Infinite Jest, comically huge
-    20, // Atomic Habits
-    17, // The Hunger Games box set
-    24, // Some People Need Killing
-    16, // The Order of Serpents
-    13, // Priest
-    14, // Photocard (padded image, so it looks about 10)
-    28, // White Nights
+  // Shelf order. Sizes are playful, not real: Atomic Habits (20) is "average", 30 is as tall as the screen allows
+  const books = [
+    ['book1.png', 19], // The Vegetarian
+    ['book2.png', 15], // The Kite Runner
+    ['book3.png', 25], // Picking Daisies on Sundays (padded image)
+    ['book4.png', 30], // Infinite Jest, comically huge
+    ['book12.jpg', 21], // Kalahating Bahaghari
+    ['book5.png', 20], // Atomic Habits
+    ['book6.png', 17], // The Hunger Games box set
+    ['book7.png', 24], // Some People Need Killing
+    ['book8.png', 16], // The Order of Serpents
+    ['book14.jpg', 23], // Water Moon
+    ['book9.png', 13], // Priest
+    ['book10.png', 14], // Photocard (padded image, so it looks about 10)
+    ['book11.png', 28], // White Nights
   ]
+  const bookCovers = books.map(([file]) => `/book-covers/${file}`)
+  const bookHeights = books.map(([, height]) => height)
   // Generate array of book GIF paths
   const bookGifs = ['book-1.gif', 'book-2.gif', 'book-3.gif', 'book-4.gif', 'book-5.gif', 'book-6.gif', 'book-7.gif', 'book-8.gif', 'book-9.gif', 'book-11.gif']
   const scrollContainerRef = useRef(null)
